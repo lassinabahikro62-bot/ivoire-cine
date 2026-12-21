@@ -26,7 +26,10 @@ export default function Login() {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={handleLogin}>
-        <Link to="/" className="logo">IVOIRE <span>CINÉ</span></Link>
+        <Link to="/" className="logo">
+          IVOIRE <span>CINÉ</span>
+        </Link>
+
         <h1>Bienvenue !</h1>
         <p>Connectez-vous pour profiter du cinéma.</p>
 
@@ -51,6 +54,10 @@ export default function Login() {
         </button>
 
         {message && <p>{message}</p>}
+
+        <p>
+          Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
+        </p>
       </form>
     </main>
   );
