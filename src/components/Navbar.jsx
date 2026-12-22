@@ -14,6 +14,7 @@ export default function Navbar() {
         <NavLink to="/">Accueil</NavLink>
         <NavLink to="/films">Films</NavLink>
         <NavLink to="/series">Séries</NavLink>
+        <NavLink to="/catalogue">Catalogue</NavLink>
         <NavLink to="/abonnements">Abonnements</NavLink>
       </nav>
 
@@ -22,7 +23,7 @@ export default function Navbar() {
           <Search />
         </button>
 
-        <Link to="/profil" aria-label="Mon profil">
+        <Link to="/profil" aria-label="Mon compte">
           <User />
         </Link>
       </div>
