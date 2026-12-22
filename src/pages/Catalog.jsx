@@ -1,147 +1,133 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Play, Film, Tv, Sparkles } from 'lucide-react';
-
-const contents = [
-  { title: 'Blue Lock', type: 'Anime', category: 'Sport', year: '2022' },
-  { title: 'Naruto', type: 'Anime', category: 'Aventure', year: '2002' },
-  { title: 'One Piece', type: 'Anime', category: 'Aventure', year: '1999' },
-  { title: 'Films africains', type: 'Film', category: 'Afrique', year: 'Catalogue' },
-  { title: 'Séries populaires', type: 'Série', category: 'Drama', year: 'Catalogue' },
-  { title: 'Documentaires', type: 'Film', category: 'Documentaire', year: 'Catalogue' }
-];
+import { supabase } from '../supabase.js';
+import { Search, Play } from 'lucide-react';
 
 export default function Catalog() {
+  const [movies, setMovies] = useState([]);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('Tout');
+  const [filter, setFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
 
-  const filtered = contents.filter(item => {
-    const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
-    const matchesFilter = filter === 'Tout' || item.type === filter;
+  useEffect(() => {
+    async function loadMovies() {
+      const { data, error } = await supabase
+        .from('movies')
+        .select('*')
+        .eq('is_published', true)
+        .order('release_year', { ascending: false });
+
+      if (error) {
+        console.error(error);
+      } else {
+        setMovies(data || []);
+      }
+
+      setLoading(false);
+    }
+
+    loadMovies();
+  }, []);
+
+  const filteredMovies = movies.filter(movie => {
+    const matchesSearch =
+      movie.title.toLowerCase().includes(search.toLowerCase());
+
+    const matchesFilter =
+      filter === 'all' ||
+      (filter === 'movie' && movie.content_type === 'movie') ||
+      (filter === 'series' && movie.content_type === 'series') ||
+      (filter === 'anime' &&
+        movie.category?.toLowerCase().includes('anime'));
+
     return matchesSearch && matchesFilter;
   });
 
   return (
-    <main style={{
-      minHeight: '100vh',
-      background: '#090909',
-      color: 'white',
-      padding: '25px',
-      fontFamily: 'Arial, sans-serif'
-    }}>
-      <Link to="/" style={{ color: '#e50914', textDecoration: 'none', fontWeight: 'bold' }}>
-        ← IVOIRE CINÉ
+    <main className="auth-page" style={{ padding: '25px' }}>
+      <Link to="/" className="logo">
+        IVOIRE <span>CINÉ</span>
       </Link>
 
-      <h1 style={{ fontSize: '32px', marginTop: '35px' }}>
-        Notre <span style={{ color: '#e50914' }}>Catalogue</span>
-      </h1>
+      <h1>Notre catalogue</h1>
+      <p>Films, séries et animés à découvrir.</p>
 
-      <p style={{ color: '#aaa' }}>
-        Films, séries, mangas et animés réunis au même endroit.
-      </p>
-
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        background: '#202020',
-        padding: '13px',
-        borderRadius: '10px',
-        marginTop: '25px'
-      }}>
-        <Search size={20} />
+      <div style={{ margin: '20px 0' }}>
+        <Search size={18} />
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Rechercher un film, une série, un manga..."
-          style={{
-            background: 'transparent',
-            border: 'none',
-            outline: 'none',
-            color: 'white',
-            width: '100%',
-            fontSize: '15px'
-          }}
+          placeholder="Rechercher un titre..."
+          style={{ padding: '12px', width: '85%' }}
         />
       </div>
 
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '10px',
-        margin: '25px 0'
-      }}>
-        {['Tout', 'Film', 'Série', 'Anime'].map(type => (
-          <button
-            key={type}
-            onClick={() => setFilter(type)}
-            style={{
-              background: filter === type ? '#e50914' : '#252525',
-              color: 'white',
-              border: 'none',
-              borderRadius: '20px',
-              padding: '10px 18px',
-              cursor: 'pointer'
-            }}
-          >
-            {type}
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        {[
+          ['all', 'Tout'],
+          ['movie', 'Films'],
+          ['series', 'Séries'],
+          ['anime', 'Animés']
+        ].map(([value, label]) => (
+          <button key={value} onClick={() => setFilter(value)}>
+            {label}
           </button>
         ))}
       </div>
 
-      <h2>Découvrir</h2>
-
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
-        gap: '15px'
-      }}>
-        {filtered.map((item, index) => (
-          <article key={index} style={{
-            background: '#1b1b1b',
-            borderRadius: '12px',
-            overflow: 'hidden'
-          }}>
-            <div style={{
-              height: '150px',
-              background: 'linear-gradient(145deg, #391015, #151515)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              {item.type === 'Anime' ? <Sparkles size={42} /> :
-               item.type === 'Série' ? <Tv size={42} /> : <Film size={42} />}
-            </div>
-
-            <div style={{ padding: '12px' }}>
-              <h3 style={{ fontSize: '16px' }}>{item.title}</h3>
-              <p style={{ color: '#aaa', fontSize: '13px' }}>
-                {item.type} • {item.category}
-              </p>
-              <p style={{ color: '#888', fontSize: '12px' }}>{item.year}</p>
-              <button
-                onClick={() => alert('Cette fiche est un aperçu. La lecture sera disponible pour les contenus autorisés.')}
+      {loading ? (
+        <p>Chargement du catalogue...</p>
+      ) : (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+          gap: '15px',
+          marginTop: '25px'
+        }}>
+          {filteredMovies.map(movie => (
+            <article key={movie.id}>
+              <img
+                src={movie.poster_url}
+                alt={movie.title}
                 style={{
                   width: '100%',
-                  background: '#e50914',
-                  color: 'white',
-                  border: 'none',
-                  padding: '10px',
-                  borderRadius: '7px',
-                  marginTop: '8px'
+                  aspectRatio: '2/3',
+                  objectFit: 'cover',
+                  borderRadius: '10px'
                 }}
-              >
-                <Play size={14} /> Voir la fiche
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
+              />
 
-      {filtered.length === 0 && (
-        <p style={{ color: '#aaa' }}>Aucun résultat trouvé.</p>
+              <h3>{movie.title}</h3>
+              <p>{movie.release_year} • {movie.category}</p>
+
+              <button onClick={() => setSelected(movie)}>
+                <Play size={16} /> Regarder
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {!loading && filteredMovies.length === 0 && (
+        <p>Aucun contenu publié pour le moment.</p>
+      )}
+
+      {selected && (
+        <div style={{ marginTop: '30px' }}>
+          <h2>{selected.title}</h2>
+          <video
+            controls
+            playsInline
+            style={{ width: '100%', maxWidth: '800px' }}
+            src={selected.video_url}
+          >
+            Votre navigateur ne prend pas en charge cette vidéo.
+          </video>
+          <p>{selected.description}</p>
+          <button onClick={() => setSelected(null)}>Fermer</button>
+        </div>
       )}
     </main>
   );
