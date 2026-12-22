@@ -1,9 +1,10 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase.js';
 
 export default function Login() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,7 +20,12 @@ export default function Login() {
       password
     });
 
-    setMessage(error ? error.message : 'Connexion réussie !');
+    if (error) {
+      setMessage(error.message);
+    } else {
+      navigate('/');
+    }
+
     setLoading(false);
   }
 
@@ -56,7 +62,8 @@ export default function Login() {
         {message && <p>{message}</p>}
 
         <p>
-          Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
+          Pas encore de compte ?
+          <Link to="/inscription"> Créer un compte</Link>
         </p>
       </form>
     </main>
