@@ -22,3 +22,11 @@ export default function Footer() {
     </footer>
   );
 }
+
+<div className="footer-contact">
+  <h3>Contactez-nous</h3>
+  <p>Une question ou besoin d'aide ?</p>
+  <a href="mailto:ivoirecine.contact@gmail.com">
+    ivoirecine.contact@gmail.com
+  </a>
+</div>
