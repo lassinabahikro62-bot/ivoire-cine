@@ -5,6 +5,7 @@ import Movies from './pages/Movies.jsx';
 import Series from './pages/Series.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import Profile from './pages/Profile.jsx';
 import Subscription from './pages/Subscription.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/series" element={<Series />} />
         <Route path="/login" element={<Login />} />
         <Route path="/inscription" element={<Signup />} />
+        <Route path="/profil" element={<Profile />} />
         <Route path="/abonnements" element={<Subscription />} />
         <Route path="/admin" element={<Admin />} />
       </Routes>
