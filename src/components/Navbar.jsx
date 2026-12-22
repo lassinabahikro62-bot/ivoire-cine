@@ -18,8 +18,13 @@ export default function Navbar() {
       </nav>
 
       <div className="nav-actions">
-        <button aria-label="Rechercher"><Search /></button>
-        <Link to="/login" aria-label="Mon compte"><User /></Link>
+        <button aria-label="Rechercher">
+          <Search />
+        </button>
+
+        <Link to="/profil" aria-label="Mon profil">
+          <User />
+        </Link>
       </div>
     </header>
   );
